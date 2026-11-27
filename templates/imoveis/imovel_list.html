@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titulo %}Imóveis{% endblock %}
+{% block conteudo %}
+<div class="barra"><h1>Imóveis</h1><a class="btn" href="{% url 'imovel_create' %}">Novo imóvel</a></div>
+<div class="card">
+  <form class="busca" method="get"><input type="text" name="q" value="{{ request.GET.q }}" placeholder="Buscar por nome, matrícula, município, CAR ou cliente"><button class="btn sec" type="submit">Buscar</button></form>
+  <br>
+  {% if object_list %}
+  <table><thead><tr><th>Imóvel</th><th>Cliente</th><th>Município/UF</th><th>Área (ha)</th><th></th></tr></thead><tbody>
+  {% for i in object_list %}
+    <tr><td><a href="{{ i.get_absolute_url }}">{{ i.nome }}</a><br><small>mat. {{ i.matricula }}</small></td><td>{{ i.cliente.nome }}</td>
+      <td>{{ i.municipio }}/{{ i.uf }}</td><td>{{ i.area_ha }}</td>
+      <td class="acoes"><a class="btn mini" href="{% url 'imovel_analisar' i.pk %}">Analisar</a>
+        <a class="btn mini sec" href="{% url 'imovel_update' i.pk %}">Editar</a>
+        <a class="btn mini perigo" href="{% url 'imovel_delete' i.pk %}">Excluir</a></td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% include '_paginacao.html' %}
+  {% else %}<p class="vazio">Nenhum imóvel encontrado.</p>{% endif %}
+</div>
+{% endblock %}

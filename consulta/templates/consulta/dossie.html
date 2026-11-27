@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{{ imovel.nome }}{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'consulta/consulta.css' %}">
+<div class="barra"><div><h1>{{ imovel.nome }}</h1><p class="ajuda" style="margin:0">Ficha do imóvel · matrícula {{ imovel.matricula }}</p></div>
+  <div class="botoes">
+    {% if tem_limites %}<a class="btn laranja" href="{% url 'consulta_mapa_pdf' imovel.pk %}">Gerar mapa (PDF)</a>
+    <a class="btn sec" href="{% url 'mapa_imovel_shapefile' imovel.pk %}">Shapefile</a>{% endif %}
+    <a class="btn sec" href="{% url 'mapa_imovel_pdf' imovel.pk %}">PDF da propriedade</a>
+    <a class="btn sec" href="{% url 'mapa' %}?imovel={{ imovel.pk }}">Mapa completo</a>
+    <a class="btn sec" href="{% url 'imovel_analisar' imovel.pk %}">Nova análise</a>
+  </div></div>
+<div class="duas">
+  <div class="card"><h2>Cliente</h2><dl class="dados">
+    <dt>Nome</dt><dd>{{ cliente.nome }}</dd><dt>CPF/CNPJ</dt><dd>{{ cliente.cpf_cnpj_formatado }}</dd>
+    <dt>Telefone</dt><dd>{{ cliente.telefone|default:"-" }}</dd><dt>E-mail</dt><dd>{{ cliente.email|default:"-" }}</dd></dl></div>
+  <div class="card"><h2>Imóvel</h2><dl class="dados">
+    <dt>Município/UF</dt><dd>{{ imovel.municipio }}/{{ imovel.uf }}</dd><dt>Área</dt><dd>{{ imovel.area_ha }} ha</dd>
+    <dt>Número do CAR</dt><dd>{{ imovel.numero_car|default:"-" }}</dd><dt>Código SIGEF</dt><dd>{{ imovel.codigo_sigef|default:"-" }}</dd></dl></div>
+</div>
+<div class="card"><h2>Mapa</h2>
+  {% if tem_limites %}<div id="mapa-dossie" data-url="{% url 'consulta_geojson' imovel.pk %}"></div>
+  <p class="ajuda">Em amarelo, o imóvel. As outras cores são as bases ao redor (use o botão no canto do mapa para ligar e desligar). Clique em uma feição para ver os dados.</p>
+  <div id="feicao-info" class="feicao-info"></div>
+  {% else %}<p class="vazio">Este imóvel ainda não tem os limites (GeoJSON) cadastrados. <a href="{% url 'imovel_update' imovel.pk %}">Cadastrar limites</a></p>{% endif %}
+</div>
+<div class="card"><h2>Situação em cada base</h2>
+  <table><thead><tr><th>Base</th><th>Situação</th><th>Detalhe</th></tr></thead><tbody>
+  {% for b in bases %}<tr><td>{{ b.fonte.nome }}<br><small>{{ b.fonte.orgao }}</small></td><td><span class="etiqueta {{ b.situacao }}">{{ b.situacao_label }}</span></td><td><pre class="detalhe">{{ b.detalhe }}</pre></td></tr>
+  {% empty %}<tr><td colspan="3" class="vazio">Nenhuma base ativa.</td></tr>{% endfor %}
+  </tbody></table></div>
+<div class="card" id="documentos"><h2>Documentos oficiais</h2>
+  {% if documentos %}
+  <table><thead><tr><th>Tipo</th><th>Título</th><th>Data</th><th>Origem</th><th></th></tr></thead><tbody>
+  {% for d in documentos %}<tr><td>{{ d.get_tipo_display }}</td><td>{{ d.titulo }}</td><td>{{ d.data_documento|date:"d/m/Y"|default:"-" }}</td>
+    <td>{% if d.url_origem %}<a href="{{ d.url_origem }}" target="_blank" rel="noopener noreferrer">site oficial</a>{% else %}-{% endif %}</td>
+    <td class="acoes"><a class="btn mini" target="_blank" href="{% url 'consulta_doc_arquivo' d.pk %}">Abrir</a>
+      <a class="btn mini sec" href="{% url 'consulta_doc_arquivo' d.pk %}?baixar=1">Baixar</a>
+      <form method="post" action="{% url 'consulta_doc_excluir' d.pk %}" onsubmit="return confirm('Excluir este documento?');">{% csrf_token %}<button class="btn mini perigo" type="submit">Excluir</button></form></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="vazio">Nenhum documento anexado ainda.</p>{% endif %}
+  <h2 style="margin-top:18px">Anexar documento</h2>
+  <p class="ajuda">Baixe o documento no site oficial (ART no CREA, matrícula no cartório, recibo do CAR, certidão do SIGEF...) e anexe aqui. PDF ou imagem, até 15 MB.</p>
+  <form method="post" action="{% url 'consulta_doc_novo' imovel.pk %}" enctype="multipart/form-data" class="form-doc">{% csrf_token %}
+    {% for campo in form %}<div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% if campo.help_text %}<div class="ajuda">{{ campo.help_text }}</div>{% endif %}</div>{% endfor %}
+    <button class="btn" type="submit">Anexar</button></form>
+</div>
+<div class="card"><h2>Últimas análises</h2>
+  {% if analises %}<table><thead><tr><th>Nº</th><th>Data</th><th>Analista</th><th></th></tr></thead><tbody>
+  {% for a in analises %}<tr><td>{{ a.pk }}</td><td>{{ a.data_hora|date:"d/m/Y H:i" }}</td><td>{{ a.usuario.get_username|default:"-" }}</td><td><a href="{{ a.get_absolute_url }}">Abrir</a></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="vazio">Este imóvel ainda não foi analisado.</p>{% endif %}</div>
+<p><a href="{% url 'consulta' %}">&laquo; Nova pesquisa</a></p>
+{% if tem_limites %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script><script src="{% static 'consulta/dossie.js' %}"></script>{% endif %}
+{% endblock %}

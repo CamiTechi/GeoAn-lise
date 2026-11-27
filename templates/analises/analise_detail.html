@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Análise {{ object.pk }}{% endblock %}
+{% block conteudo %}
+<div class="barra"><h1>Análise nº {{ object.pk }}</h1>
+  <div>
+    {% if object.relatorio.arquivo_pdf %}
+      <a class="btn" href="{% url 'relatorio_baixar' object.pk %}?baixar=1">Baixar relatório (PDF)</a>
+      <a class="btn sec" target="_blank" href="{% url 'relatorio_baixar' object.pk %}">Visualizar</a>
+    {% endif %}
+    <form method="post" action="{% url 'relatorio_gerar' object.pk %}" style="display:inline">{% csrf_token %}
+      <button class="btn {% if object.relatorio.arquivo_pdf %}sec{% endif %}" type="submit">{% if object.relatorio.arquivo_pdf %}Gerar novamente{% else %}Gerar relatório{% endif %}</button>
+    </form>
+  </div></div>
+<div class="card">
+  <dl class="dados">
+    <dt>Imóvel</dt><dd><a href="{{ object.imovel.get_absolute_url }}">{{ object.imovel.nome }}</a> (mat. {{ object.imovel.matricula }})</dd>
+    <dt>Cliente</dt><dd>{{ object.imovel.cliente.nome }}</dd>
+    <dt>Analista</dt><dd>{{ object.usuario.get_username|default:"-" }}</dd>
+    <dt>Data e hora</dt><dd>{{ object.data_hora|date:"d/m/Y H:i" }}</dd>
+    <dt>Situação</dt><dd>{{ object.get_status_display }}</dd>
+  </dl>
+</div>
+<div class="card"><h2>Resultado por fonte</h2>
+  <table><thead><tr><th>Fonte</th><th>Situação</th><th>Detalhe</th></tr></thead><tbody>
+  {% for r in object.resultados.all %}
+    <tr><td>{{ r.fonte.nome }}<br><small>{{ r.fonte.orgao }}</small></td><td><span class="etiqueta {{ r.situacao }}">{{ r.get_situacao_display }}</span></td><td><pre class="detalhe">{{ r.detalhe|default:"-" }}</pre></td></tr>
+  {% endfor %}
+  </tbody></table>
+</div>
+{% if object.observacoes %}<div class="card"><h2>Observações do cruzamento</h2><pre class="detalhe">{{ object.observacoes }}</pre></div>{% endif %}
+<a href="{% url 'analise_list' %}">&laquo; Voltar ao histórico</a>
+{% endblock %}

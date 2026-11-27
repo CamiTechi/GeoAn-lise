@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}Análises{% endblock %}
+{% block conteudo %}
+<div class="barra"><h1>Histórico de análises</h1></div>
+<div class="card">
+  <form class="busca" method="get"><input type="text" name="q" value="{{ request.GET.q }}" placeholder="Buscar por imóvel, matrícula ou cliente"><button class="btn sec" type="submit">Buscar</button></form>
+  <br>
+  {% if object_list %}
+  <table><thead><tr><th>Nº</th><th>Imóvel</th><th>Cliente</th><th>Data</th><th>Analista</th><th>Relatório</th><th></th></tr></thead><tbody>
+  {% for a in object_list %}
+    <tr><td>{{ a.pk }}</td><td>{{ a.imovel.nome }}</td><td>{{ a.imovel.cliente.nome }}</td><td>{{ a.data_hora|date:"d/m/Y H:i" }}</td>
+      <td>{{ a.usuario.get_username|default:"-" }}</td>
+      <td>{% if a.relatorio.arquivo_pdf %}<a href="{% url 'relatorio_baixar' a.pk %}?baixar=1">Baixar PDF</a>{% else %}<small>não gerado</small>{% endif %}</td>
+      <td><a class="btn mini sec" href="{{ a.get_absolute_url }}">Abrir</a></td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% include '_paginacao.html' %}
+  {% else %}<p class="vazio">Nenhuma análise encontrada.</p>{% endif %}
+</div>
+{% endblock %}

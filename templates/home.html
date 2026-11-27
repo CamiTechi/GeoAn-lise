@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+<section class="heroi">
+  <h1>Consulte o imóvel pelo nome, CPF/CNPJ ou matrícula</h1>
+  <p>A ficha reúne o mapa, a situação em cada base e os documentos do imóvel.</p>
+  <form method="get" action="{% url 'consulta' %}" role="search">
+    <input type="text" name="q" placeholder="Maria Souza, 529.982.247-25 ou matrícula 12345" aria-label="Pesquisar cliente ou imóvel">
+    <button class="btn laranja" type="submit">Pesquisar</button>
+  </form>
+  <dl>
+    <div><dt>Clientes</dt><dd>{{ total_clientes }}</dd></div>
+    <div><dt>Imóveis</dt><dd>{{ total_imoveis }}</dd></div>
+    <div><dt>Análises</dt><dd>{{ total_analises }}</dd></div>
+  </dl>
+</section>
+
+<div class="grade" style="margin-bottom:1.25rem">
+  <div class="card"><h2>Mapa das bases</h2><p>Veja os imóveis e as camadas de SIGEF, SEMA, RI Digital, CAR e ANM. Clique em um imóvel para baixar o PDF e o shapefile.</p><a class="btn" href="{% url 'mapa' %}">Abrir o mapa</a></div>
+  <div class="card"><h2>Cadastros</h2><p>Cadastre o cliente e o imóvel, desenhando os limites no mapa ou colando as coordenadas.</p><a class="btn sec" href="{% url 'cliente_create' %}">Novo cliente</a> <a class="btn sec" href="{% url 'imovel_create' %}">Novo imóvel</a></div>
+</div>
+
+<div class="card">
+  <h2>Últimas análises</h2>
+  {% if ultimas_analises %}
+  <table><thead><tr><th>Nº</th><th>Imóvel</th><th>Analista</th><th>Data</th><th></th></tr></thead><tbody>
+  {% for a in ultimas_analises %}<tr><td>{{ a.pk }}</td><td>{{ a.imovel.nome }}</td><td>{{ a.usuario.get_username|default:"-" }}</td>
+    <td>{{ a.data_hora|date:"d/m/Y H:i" }}</td><td><a href="{{ a.get_absolute_url }}">Abrir</a></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="vazio">Nenhuma análise ainda. Abra um imóvel e clique em "Analisar".</p>{% endif %}
+</div>
+{% endblock %}

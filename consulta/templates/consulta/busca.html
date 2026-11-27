@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}Consulta{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'consulta/consulta.css' %}">
+<h1>Consulta de cliente e imóvel</h1>
+<div class="card">
+  <form method="get" class="busca-grande">
+    <input type="text" name="q" value="{{ q }}" placeholder="Nome do cliente, CPF/CNPJ, matrícula, número do CAR ou código SIGEF" autofocus>
+    <button class="btn laranja" type="submit">Pesquisar</button>
+  </form>
+  {% if not q %}<p class="ajuda">Digite o que você tem em mãos. O sistema mostra o imóvel, o mapa, os documentos e a situação em cada base.</p>{% endif %}
+</div>
+{% if q %}
+  {% if imoveis %}
+  <div class="card"><h2>Imóveis encontrados ({{ imoveis|length }})</h2>
+    <table><thead><tr><th>Imóvel</th><th>Cliente</th><th>Matrícula</th><th>Município</th><th>Documentos</th><th></th></tr></thead><tbody>
+    {% for i in imoveis %}
+      <tr><td>{{ i.nome }}</td><td>{{ i.cliente.nome }}<br><small>{{ i.cliente.cpf_cnpj_formatado }}</small></td><td>{{ i.matricula }}</td>
+        <td>{{ i.municipio }}/{{ i.uf }}</td><td>{{ i.documentos.count }}</td>
+        <td class="acoes"><a class="btn mini" href="{% url 'consulta_dossie' i.pk %}">Abrir ficha</a></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% endif %}
+  {% if clientes %}
+  <div class="card"><h2>Clientes sem imóvel cadastrado</h2>
+    <table><thead><tr><th>Cliente</th><th>CPF/CNPJ</th><th></th></tr></thead><tbody>
+    {% for c in clientes %}<tr><td>{{ c.nome }}</td><td>{{ c.cpf_cnpj_formatado }}</td>
+      <td class="acoes"><a class="btn mini sec" href="{% url 'imovel_create' %}?cliente={{ c.pk }}">+ Imóvel</a></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endif %}
+  {% if not imoveis and not clientes %}<div class="card"><p class="vazio">Nada encontrado para "{{ q }}". Confira a grafia, o CPF/CNPJ ou a matrícula.</p></div>{% endif %}
+{% endif %}
+{% endblock %}

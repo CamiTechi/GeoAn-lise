@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}Mapa{% endblock %}
+{% block mainclass %}largo{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'mapa/mapa.css' %}">
+<div class="mapa-layout">
+  <aside class="mapa-lateral">
+    <h2>Imóvel</h2>
+    <select id="seletor-imovel"><option value="">Carregando imóveis...</option></select>
+    <h2>Camadas</h2>
+    <label class="camada"><input type="checkbox" id="chk-imoveis" checked>
+      <span class="amostra" style="background:#ffd400"></span> Imóveis cadastrados</label>
+    <div id="lista-camadas"></div>
+    <p class="ajuda">Ative uma camada para vê-la no mapa. Clique em um imóvel ou em uma feição para ver os dados e baixar o PDF ou o shapefile.</p>
+    <p id="status" class="ajuda" role="status"></p>
+  </aside>
+  <div id="mapa" aria-label="Mapa das camadas"></div>
+  <aside class="mapa-info" id="info">
+    <p class="vazio">Clique em um imóvel ou em uma feição do mapa.</p>
+  </aside>
+</div>
+{{ config|json_script:"mapa-config" }}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>window.MAPA_BASE = "{% url 'mapa' %}";</script>
+<script src="{% static 'mapa/mapa.js' %}"></script>
+{% endblock %}

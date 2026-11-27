@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Analisar imóvel{% endblock %}
+{% block conteudo %}
+<h1>Analisar imóvel</h1>
+<div class="card">
+  <dl class="dados">
+    <dt>Imóvel</dt><dd>{{ imovel.nome }} (mat. {{ imovel.matricula }})</dd>
+    <dt>Cliente</dt><dd>{{ imovel.cliente.nome }}</dd>
+    <dt>Área</dt><dd>{{ imovel.area_ha }} ha</dd>
+    <dt>CAR</dt><dd>{{ imovel.numero_car|default:"-" }}</dd>
+    <dt>SIGEF</dt><dd>{{ imovel.codigo_sigef|default:"-" }}</dd>
+    <dt>Limites</dt><dd>{% if imovel.geometria %}cadastrados{% else %}não cadastrados (o cruzamento espacial não será feito){% endif %}</dd>
+  </dl>
+</div>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    <div class="campo"><label>{{ form.fontes.label }}</label>
+      {{ form.fontes }}
+      {% for e in form.fontes.errors %}<div class="erro">{{ e }}</div>{% endfor %}
+      {% if not form.fontes.field.queryset.exists %}<p class="ajuda">Nenhuma fonte ativa. Peça a um administrador para cadastrar as fontes.</p>{% endif %}
+    </div>
+    <button class="btn" type="submit">Executar análise</button>
+    <a class="btn sec" href="{{ imovel.get_absolute_url }}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<link rel="stylesheet" href="{% static 'imoveis/limites.css' %}">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="card">
+  <h1>{{ titulo }}</h1>
+  {% if form.non_field_errors %}<div class="campo"><div class="erro">{{ form.non_field_errors }}</div></div>{% endif %}
+  <div class="grade-form">
+  {% for campo in campos_gerais %}
+    <div class="campo"><label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}
+      {% if campo.help_text %}<div class="ajuda">{{ campo.help_text }}</div>{% endif %}
+      {% for e in campo.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="card" id="limites" data-aba-inicial="{% if form.coordenadas_texto.errors or form.coordenadas_texto.value %}colar{% elif form.arquivo_limites.errors %}arquivo{% elif form.geometria.errors %}avancado{% else %}desenhar{% endif %}">
+  <h2>Limites do imóvel</h2>
+  <p class="ajuda">Escolha a forma mais fácil. O sistema calcula a área sozinho. Se você já tem os limites, não precisa preencher todas as abas.</p>
+  <div class="abas" role="tablist">
+    <button type="button" data-aba="desenhar">Desenhar no mapa</button>
+    <button type="button" data-aba="colar">Colar coordenadas</button>
+    <button type="button" data-aba="arquivo">Enviar arquivo</button>
+    <button type="button" data-aba="avancado">GeoJSON (avançado)</button>
+  </div>
+
+  <div class="painel" data-painel="desenhar">
+    <div class="ir">
+      <input type="text" id="ir-texto" placeholder="Ir para uma coordenada, ex.: -15,2125 -55,4544 ou 15°12'45&quot;S 55°27'16&quot;W">
+      <button type="button" class="btn sec mini" id="ir-botao">Ir</button>
+    </div>
+    <div id="mapa-limites"></div>
+    <div class="barra-mapa">
+      <span>Clique no mapa, ao longo do contorno do imóvel, para marcar cada ponto.</span>
+      <span><button type="button" class="btn sec mini" id="desfazer">Desfazer último ponto</button>
+      <button type="button" class="btn sec mini" id="limpar">Limpar</button></span>
+    </div>
+    <p class="ajuda" id="info-desenho"></p>
+  </div>
+
+  <div class="painel" data-painel="colar" hidden>
+    <div class="campo"><label for="{{ form.sistema.id_for_label }}">{{ form.sistema.label }}</label>{{ form.sistema }}
+      <div class="ajuda">Para coordenadas em metros (E e N), escolha o fuso UTM do memorial.</div></div>
+    <div class="campo"><label for="{{ form.coordenadas_texto.id_for_label }}">{{ form.coordenadas_texto.label }}</label>{{ form.coordenadas_texto }}
+      <div class="ajuda">{{ form.coordenadas_texto.help_text }} Aceita graus decimais, graus-minutos-segundos e a tabela com os vértices (V-01, V-02...).</div>
+      {% for e in form.coordenadas_texto.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+  </div>
+
+  <div class="painel" data-painel="arquivo" hidden>
+    <div class="campo"><label for="{{ form.arquivo_limites.id_for_label }}">{{ form.arquivo_limites.label }}</label>{{ form.arquivo_limites }}
+      <div class="ajuda">{{ form.arquivo_limites.help_text }}</div>
+      {% for e in form.arquivo_limites.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+  </div>
+
+  <div class="painel" data-painel="avancado" hidden>
+    <div class="campo"><label for="{{ form.geometria.id_for_label }}">{{ form.geometria.label }}</label>{{ form.geometria }}
+      <div class="ajuda">{{ form.geometria.help_text }} O desenho do mapa e os outros métodos usam este campo.</div>
+      {% for e in form.geometria.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>
+  </div>
+</div>
+<button class="btn" type="submit">Salvar</button> <a class="btn sec" href="{{ voltar }}">Cancelar</a>
+</form>
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>window.LIMITES_URL_IR = "{% url 'imovel_coordenada' %}";</script>
+<script src="{% static 'imoveis/limites.js' %}"></script>
+{% endblock %}

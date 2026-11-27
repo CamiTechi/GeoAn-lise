@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ object.nome }}{% endblock %}
+{% block conteudo %}
+<div class="barra"><h1>{{ object.nome }}</h1>
+  <div><a class="btn" href="{% url 'imovel_analisar' object.pk %}">Analisar imóvel</a>
+  <a class="btn sec" href="{% url 'imovel_update' object.pk %}">Editar</a></div></div>
+<div class="card">
+  <dl class="dados">
+    <dt>Cliente</dt><dd>{{ object.cliente.nome }} ({{ object.cliente.cpf_cnpj_formatado }})</dd>
+    <dt>Matrícula</dt><dd>{{ object.matricula }}</dd>
+    <dt>Município/UF</dt><dd>{{ object.municipio }}/{{ object.uf }}</dd>
+    <dt>Área</dt><dd>{{ object.area_ha }} ha</dd>
+    <dt>Número do CAR</dt><dd>{{ object.numero_car|default:"-" }}</dd>
+    <dt>Código SIGEF</dt><dd>{{ object.codigo_sigef|default:"-" }}</dd>
+  </dl>
+</div>
+{% if svg_poligonos %}
+<div class="card"><h2>Limites do imóvel</h2>
+  <svg class="mapa" viewBox="0 0 360 240" role="img" aria-label="Contorno do imóvel">
+    {% for pontos in svg_poligonos %}<polygon points="{{ pontos }}" fill="#8fc4a8" fill-opacity=".6" stroke="#14523b" stroke-width="2"/>{% endfor %}
+  </svg>
+</div>
+{% endif %}
+<div class="card"><h2>Últimas análises</h2>
+  {% if analises %}
+  <table><thead><tr><th>Nº</th><th>Data</th><th>Analista</th><th></th></tr></thead><tbody>
+  {% for a in analises %}<tr><td>{{ a.pk }}</td><td>{{ a.data_hora|date:"d/m/Y H:i" }}</td><td>{{ a.usuario.get_username|default:"-" }}</td><td><a href="{{ a.get_absolute_url }}">Abrir</a></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="vazio">Este imóvel ainda não foi analisado.</p>{% endif %}
+</div>
+<a href="{% url 'imovel_list' %}">&laquo; Voltar à lista</a>
+{% endblock %}

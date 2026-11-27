@@ -1,0 +1,7 @@
+.busca-grande { display:flex; gap:10px; } .busca-grande input { flex:1; padding:12px 14px; font-size:1.05rem; border:2px solid #b5c0b9; border-radius:6px; font:inherit; }
+.duas { display:grid; grid-template-columns:1fr 1fr; gap:20px; } .botoes { display:flex; gap:8px; flex-wrap:wrap; }
+#mapa-dossie { height:440px; border:1px solid var(--borda); border-radius:6px; background:#cfd8d3; }
+.feicao-info { margin-top:10px; } .feicao-info dl.dados { grid-template-columns:140px 1fr; }
+.form-doc { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0 16px; align-items:start; }
+.form-doc .campo input, .form-doc .campo select { width:100%; padding:8px 10px; border:1px solid var(--borda); border-radius:8px; font:inherit; }
+@media (max-width:800px) { .duas { grid-template-columns:1fr; } .busca-grande { flex-direction:column; } }

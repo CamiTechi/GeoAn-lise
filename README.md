@@ -135,7 +135,3 @@ as áreas sobrepostas em hectares. Pontos importantes:
 - O número do CAR aceita vários formatos (o padrão nacional e também números menores ou estaduais); o código SIGEF
   segue o formato UUID. As regras podem ser ajustadas em `imoveis/validators.py`.
 
-## Ideias para evoluir
-
-Consulta em tempo real por serviços WMS/WFS dos órgãos, PostGIS/GeoDjango,
-acesso do cliente final ao próprio relatório.

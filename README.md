@@ -2,7 +2,7 @@
 
 Sistema web (Django) para cadastrar clientes e imóveis rurais, cruzar o imóvel com camadas públicas
 (CAR/SICAR/SIMCAR, SIGEF/INCRA, ANM) e gerar um relatório da análise em PDF.
-Trabalho final de Programação WEB.
+Trabalho final de Programação WEB e Engenharia de Software.
 
 ## Como rodar
 
